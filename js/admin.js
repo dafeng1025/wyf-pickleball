@@ -306,7 +306,15 @@
         selectItem(v.slice(0, i), v.slice(i + 1));
       };
     });
-    document.getElementById('logout-btn').onclick = function () { logout('已登出。'); };
+    document.getElementById('logout-btn').onclick = function () {
+      token = '';
+      sessionStorage.removeItem('pickleball-admin-token');
+      state.selected = null; state.working = null; state.dirty = false;
+      app.innerHTML = '<div class="wrap" style="max-width:460px"><div class="card center">' +
+        '<h1>登出成功</h1><p class="muted">正在回到網站首頁…</p>' +
+        '<p><a class="btn primary" href="index.html">立即前往</a></p></div></div>';
+      setTimeout(function () { window.location.href = 'index.html'; }, 1200);
+    };
     document.getElementById('new-block').onclick = function () {
       var key = prompt('新區塊代碼（小寫英文、數字、. 與 -，例如 beginner.note）：');
       if (!key) return;
