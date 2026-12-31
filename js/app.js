@@ -132,7 +132,7 @@
       return '<div class="stat"><b>' + esc(s[0]) + '</b><span>' + esc(s[1]) + '</span></div>';
     }).join('') + '</div></section>';
     h += renderAbout() + renderRules() + renderTech() + renderBeginner() + renderSchool() + renderCoach() + renderFaq() + renderPractice();
-    h += '</main><footer class="site"><p>' + esc(site.footer) + '</p><p>' + esc(live ? site.live_note : site.fallback_note) + '</p></footer>';
+    h += '</main><footer class="site"><p>' + esc(site.footer) + '</p><p>' + esc(live ? site.live_note : site.fallback_note) + ' <a class="admin-link" href="admin.html" title="管理員登入">管理</a></p></footer>';
     app.innerHTML = h;
     bind();
     renderScore(); renderQuiz(); renderProgress(); renderProjection();
@@ -302,8 +302,21 @@
   }
   function renderCoach() {
     var c = block('coach.profile');
-    return '<section id="coach"><h2>' + esc(c.heading) + '</h2><div class="coach"><img src="' + esc(c.photo) + '" alt="' + esc(c.photo_alt) + '">' +
-      '<div><h3>' + esc(c.name) + '</h3><p>' + md(c.philosophy) + '</p>' + list(c.credentials) + '</div></div></section>';
+    var h = '<section id="coach"><h2>' + esc(c.heading) + '</h2><div class="coach"><img src="' + esc(c.photo) + '" alt="' + esc(c.photo_alt) + '">' +
+      '<div><h3>' + esc(c.name) + '</h3><p>' + md(c.philosophy) + '</p>' + list(c.credentials) + '</div></div>';
+    var ex = block('coach.experience');
+    var items = (ex.items || []).filter(function (it) { return it && (it.title || it.text); })
+      .slice().sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
+    if (items.length) {
+      h += '<h3 class="exp-heading">' + esc(ex.heading || '授課經歷與公告') + '</h3>';
+      if (ex.intro) h += '<p class="muted">' + md(ex.intro) + '</p>';
+      h += '<div class="exp-list">' + items.map(function (it) {
+        return '<article class="exp-item">' + (it.date ? '<time>' + esc(it.date) + '</time>' : '') +
+          '<div>' + (it.title ? '<h4>' + esc(it.title) + '</h4>' : '') +
+          (it.text ? '<p>' + md(it.text) + '</p>' : '') + '</div></article>';
+      }).join('') + '</div>';
+    }
+    return h + '</section>';
   }
   function renderFaq() {
     var f = block('faq.main');
@@ -600,6 +613,21 @@
         }
       })
       .catch(function () { /* 失敗就維持備援內容 */ });
+  }
+
+  // 回到頂端浮動按鈕（捲動超過一屏才出現）
+  if (document.createElement && document.body && document.body.appendChild) {
+  var topBtn = document.createElement('button');
+  topBtn.type = 'button';
+  topBtn.className = 'back-to-top no-print';
+  topBtn.textContent = '↑';
+  topBtn.title = '回到頂端';
+  topBtn.setAttribute('aria-label', '回到頂端');
+  topBtn.onclick = function () { window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  document.body.appendChild(topBtn);
+  function toggleTopBtn() { topBtn.classList.toggle('show', window.scrollY > 600); }
+  window.addEventListener('scroll', toggleTopBtn, { passive: true });
+  toggleTopBtn();
   }
 
   render();
